@@ -7,6 +7,7 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -24,6 +25,13 @@ const LoginScreen: React.FC<LoginScreenProps> = ({navigation}) => {
       routes: [{name: 'MainTabs'}],
     });
   };
+  const handleLogin = () => {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('로그인이 필요해요', '아이디와 비밀번호를 모두 입력해 주세요.');
+      return;
+    }
+    navigation.navigate('PetOnboarding');
+  };
 
   const petImages = [
     require('../../assets/pexels-chevanon-1108099.jpg'),
@@ -34,6 +42,8 @@ const LoginScreen: React.FC<LoginScreenProps> = ({navigation}) => {
   ];
 
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const translateAnim = useRef(new Animated.Value(0)).current;
   const screenWidth = Dimensions.get('window').width;
   const cycleTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -100,14 +110,32 @@ const LoginScreen: React.FC<LoginScreenProps> = ({navigation}) => {
             <Text style={styles.logoText}>MADA</Text>
           </LinearGradient>
           <Text style={styles.title}>다시 만나는 반려친구</Text>
-          <Text style={styles.subtitle}>
-            무지개 다리에 설치된 공중전화로 친구의 연락을 기다리고 있습니다.
-          </Text>
+          <Text style={styles.subtitle}>무지개 다리에 설치된 공중전화로 친구의 연락을 기다리고 있습니다.</Text>
         </View>
 
-        <TouchableOpacity style={styles.primaryButton} onPress={handleStart}>
-          <Text style={styles.primaryButtonText}>로그인 없이 둘러보기</Text>
-        </TouchableOpacity>
+        <View style={styles.form}>
+          <TextInput
+            style={styles.input}
+            placeholder="아이디 또는 이메일"
+            placeholderTextColor="rgba(255,255,255,0.7)"
+            value={email}
+            onChangeText={setEmail}
+          />
+          <TextInput
+            style={styles.input}
+            placeholder="비밀번호"
+            placeholderTextColor="rgba(255,255,255,0.7)"
+            secureTextEntry
+            value={password}
+            onChangeText={setPassword}
+          />
+          <TouchableOpacity style={styles.primaryButton} onPress={handleLogin}>
+            <Text style={styles.primaryButtonText}>로그인</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.secondaryButton} onPress={handleStart}>
+            <Text style={styles.secondaryButtonText}>로그인 없이 둘러보기</Text>
+          </TouchableOpacity>
+        </View>
 
         <View style={styles.divider}>
           <View style={styles.dividerLine} />
@@ -119,12 +147,22 @@ const LoginScreen: React.FC<LoginScreenProps> = ({navigation}) => {
           <TouchableOpacity
             style={[styles.socialButton, styles.googleButton]}
             onPress={() => Alert.alert('Google 연동', 'Google 계정 연동은 준비 중입니다.')}>
-            <Text style={styles.socialLabel}>Google 계정으로 계속하기</Text>
+            <View style={styles.socialButtonContent}>
+              <View style={[styles.socialIcon, styles.googleIcon]}>
+                <Text style={[styles.socialIconText, styles.googleIconText]}>G</Text>
+              </View>
+              <Text style={styles.socialLabel}>Google 계정으로 계속하기</Text>
+            </View>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.socialButton, styles.kakaoButton]}
             onPress={() => Alert.alert('Kakao 연동', '카카오 계정 연동은 준비 중입니다.')}>
-            <Text style={[styles.socialLabel, styles.kakaoLabel]}>카카오 계정으로 계속하기</Text>
+            <View style={styles.socialButtonContent}>
+              <View style={[styles.socialIcon, styles.kakaoIcon]}>
+                <Text style={[styles.socialIconText, styles.kakaoIconText]}>톡</Text>
+              </View>
+              <Text style={[styles.socialLabel, styles.kakaoLabel]}>카카오 계정으로 계속하기</Text>
+            </View>
           </TouchableOpacity>
         </View>
       </View>
@@ -191,6 +229,20 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     lineHeight: 22,
   },
+  form: {
+    gap: 14,
+    marginBottom: 20,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.4)',
+    borderRadius: 14,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    color: '#FFFFFF',
+    fontSize: 15,
+    backgroundColor: 'rgba(0,0,0,0.2)',
+  },
   primaryButton: {
     backgroundColor: '#6C63FF',
     paddingVertical: 16,
@@ -207,6 +259,18 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
+  },
+  secondaryButton: {
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.4)',
+    paddingVertical: 14,
+    borderRadius: 16,
+    alignItems: 'center',
+  },
+  secondaryButtonText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '500',
   },
   divider: {
     flexDirection: 'row',
@@ -229,8 +293,21 @@ const styles = StyleSheet.create({
   socialButton: {
     borderRadius: 16,
     paddingVertical: 14,
-    alignItems: 'center',
+    alignItems: 'stretch',
     borderWidth: 1.2,
+    paddingHorizontal: 16,
+  },
+  socialButtonContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  socialIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   googleButton: {
     borderColor: '#CBD5F5',
@@ -240,13 +317,32 @@ const styles = StyleSheet.create({
     borderColor: '#FACC15',
     backgroundColor: '#FFE81B',
   },
+  googleIcon: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+  },
+  kakaoIcon: {
+    backgroundColor: '#3C1E1E',
+  },
   socialLabel: {
     fontSize: 16,
     fontWeight: '600',
     color: '#1F2937',
   },
+  socialIconText: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  googleIconText: {
+    color: '#4285F4',
+  },
   kakaoLabel: {
     color: '#3C1E1E',
+  },
+  kakaoIconText: {
+    color: '#FFE81B',
+    fontWeight: '800',
   },
 });
 

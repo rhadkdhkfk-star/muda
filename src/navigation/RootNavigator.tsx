@@ -1,12 +1,11 @@
 import React from 'react';
+import {View} from 'react-native';
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import ChatScreen from '../screens/ChatScreen';
-import MemoryCalendarScreen from '../screens/MemoryCalendarScreen';
-import SettingsScreen from '../screens/SettingsScreen';
 import PetHomeScreen from '../screens/PetHomeScreen';
 import LoginScreen from '../screens/LoginScreen';
+import PetOnboardingScreen from '../screens/PetOnboardingScreen';
 import {usePet} from '../context/PetContext';
 
 export type RootTabParamList = {
@@ -18,6 +17,7 @@ export type RootTabParamList = {
 
 export type RootStackParamList = {
   Login: undefined;
+  PetOnboarding: undefined;
   MainTabs: undefined;
 };
 
@@ -30,9 +30,9 @@ const MainTabs = () => {
   const renderIcon = (routeName: keyof RootTabParamList, color: string, size: number) => {
     const iconMap: Record<keyof RootTabParamList, string> = {
       Home: 'home-outline',
-      Chat: 'chatbubbles-outline',
+      Chat: 'chatbubble-ellipses-outline',
       Memories: 'calendar-outline',
-      Settings: 'settings-outline',
+      Settings: 'person-circle-outline',
     };
     return <Ionicons name={iconMap[routeName] as never} color={color} size={size} />;
   };
@@ -40,32 +40,43 @@ const MainTabs = () => {
   return (
     <Tab.Navigator
       screenOptions={({route}) => ({
-        headerStyle: {backgroundColor: themeColor},
-        headerTintColor: '#fff',
-        tabBarActiveTintColor: themeColor,
-        tabBarInactiveTintColor: '#94a3b8',
-        tabBarStyle: {borderTopWidth: 0.5},
+        headerShown: false,
+        tabBarActiveTintColor: '#FF6B6B',
+        tabBarInactiveTintColor: '#9CA3AF',
+        tabBarStyle: {
+          backgroundColor: '#FFFFFF',
+          borderTopWidth: 0,
+          elevation: 8,
+          shadowColor: '#000000',
+          shadowOpacity: 0.08,
+          shadowOffset: {width: 0, height: -2},
+          shadowRadius: 6,
+          paddingBottom: 4,
+        },
         tabBarIcon: ({color, size}) => renderIcon(route.name as keyof RootTabParamList, color, size),
       })}>
       <Tab.Screen
         name="Home"
         component={PetHomeScreen}
-        options={{title: `${petProfile.name} 홈`}}
+        options={{
+          title: `${petProfile.name} 홈`,
+          tabBarLabel: '홈',
+        }}
       />
       <Tab.Screen
         name="Chat"
-        component={ChatScreen}
-        options={{title: `${petProfile.name}와의 대화`}}
+        component={() => <View style={{flex: 1, backgroundColor: '#F8F5EE'}} />}
+        options={{tabBarLabel: '대화하기', headerShown: false}}
       />
       <Tab.Screen
         name="Memories"
-        component={MemoryCalendarScreen}
-        options={{title: 'Memory Calendar'}}
+        component={() => <View style={{flex: 1, backgroundColor: '#F8F5EE'}} />}
+        options={{tabBarLabel: '캘린더', headerShown: false}}
       />
       <Tab.Screen
         name="Settings"
-        component={SettingsScreen}
-        options={{title: 'Settings'}}
+        component={() => <View style={{flex: 1, backgroundColor: '#F8F5EE'}} />}
+        options={{tabBarLabel: '마이페이지', headerShown: false}}
       />
     </Tab.Navigator>
   );
@@ -74,6 +85,7 @@ const MainTabs = () => {
 const RootNavigator = () => (
   <Stack.Navigator screenOptions={{headerShown: false}}>
     <Stack.Screen name="Login" component={LoginScreen} />
+    <Stack.Screen name="PetOnboarding" component={PetOnboardingScreen} />
     <Stack.Screen name="MainTabs" component={MainTabs} />
   </Stack.Navigator>
 );
